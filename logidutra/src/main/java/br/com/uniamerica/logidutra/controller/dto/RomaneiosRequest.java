@@ -1,5 +1,6 @@
 package br.com.uniamerica.logidutra.controller.dto;
 
+import br.com.uniamerica.logidutra.entity.Entrega;
 import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -20,8 +21,6 @@ public record RomaneiosRequest(
         Long usuarioId,
 
         @NotEmpty(message = "Informe ao menos um cliente")
-        List<Long> clienteId,
-
-        List<Long> produtoId
+        List<Entrega> entregas
 ) {
 }

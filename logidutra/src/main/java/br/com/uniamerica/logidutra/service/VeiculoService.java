@@ -9,6 +9,7 @@ import br.com.uniamerica.logidutra.enums.StatusOperacional;
 import br.com.uniamerica.logidutra.exception.ConflitoDeRotaException;
 import br.com.uniamerica.logidutra.exception.PlacaInvalidaException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
 import br.com.uniamerica.logidutra.controller.dto.VeiculoRequest;
@@ -16,6 +17,7 @@ import br.com.uniamerica.logidutra.entity.VeiculoEntity;
 import br.com.uniamerica.logidutra.repository.VeiculoRepository;
 import lombok.AllArgsConstructor;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @AllArgsConstructor

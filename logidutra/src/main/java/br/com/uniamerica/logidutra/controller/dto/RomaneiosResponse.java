@@ -1,5 +1,6 @@
 package br.com.uniamerica.logidutra.controller.dto;
 
+import br.com.uniamerica.logidutra.entity.Entrega;
 import br.com.uniamerica.logidutra.entity.Romaneios;
 
 import java.time.LocalDate;
@@ -10,8 +11,7 @@ public record RomaneiosResponse (
         LocalDate data,
         VeiculoResponse veiculo,
         UsuarioResponse motorista,
-        List<ClienteResponse> clientes,
-        List<ProdutoResponse> produtos
+        List<Entrega> entregas
 ){
 
     public static RomaneiosResponse de (Romaneios romaneios){
@@ -20,10 +20,7 @@ public record RomaneiosResponse (
                 romaneios.getData(),
                 VeiculoResponse.de(romaneios.getVeiculo()),
                 UsuarioResponse.de(romaneios.getUsuario()),
-                romaneios.getClientes().stream().map(ClienteResponse::de).toList(),
-                romaneios.getProdutoList() == null
-                        ? List.of()
-                        : romaneios.getProdutoList().stream().map(ProdutoResponse::de).toList()
+                romaneios.getEntregas()
         );
     }
 }

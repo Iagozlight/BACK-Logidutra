@@ -46,6 +46,7 @@ public class JwtService {
                     .verify(token)
                     .getSubject();
         } catch (JWTVerificationException exception) {
+            System.out.println(exception.getMessage());
             return null;
         }
     }

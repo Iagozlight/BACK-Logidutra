@@ -38,7 +38,13 @@ public class RomaneiosService {
         romaneios.setData(romaneiosRequest.data());
         romaneios.setVeiculo(veiculo);
         romaneios.setUsuario(motorista);
-        romaneios.setEntregas(romaneiosRequest.entregas());
+        List<Entrega> entregas = romaneiosRequest.entregas();
+
+        for (Entrega entrega : entregas) {
+            entrega.setRomaneio(romaneios);
+        }
+
+        romaneios.setEntregas(entregas);
 
         Romaneios salvo = romaneiosRepository.save(romaneios);
         log.info("Romaneio {} criado", salvo.getId());
@@ -64,7 +70,10 @@ public class RomaneiosService {
 
         romaneios.setVeiculo(veiculoService.buscarPorId(romaneiosRequest.veiculoId()));
         romaneios.setUsuario(usuarioService.buscarPorId(romaneiosRequest.usuarioId()));
-        romaneios.setEntregas(romaneiosRequest.entregas());
+        if (romaneiosRequest.entregas() != null) {
+            romaneiosRequest.entregas().forEach(entrega -> entrega.setRomaneio(romaneios));
+            romaneios.setEntregas(romaneiosRequest.entregas());
+        }
 
         return romaneiosRepository.save(romaneios);
     }
@@ -76,7 +85,10 @@ public class RomaneiosService {
         if (romaneiosRequest.data() != null) romaneios.setData(romaneiosRequest.data());
         if (romaneiosRequest.veiculoId() != null) romaneios.setVeiculo(veiculoService.buscarPorId(romaneiosRequest.veiculoId()));
         if (romaneiosRequest.usuarioId() != null) romaneios.setUsuario(usuarioService.buscarPorId(romaneiosRequest.usuarioId()));
-        if (romaneiosRequest.entregas() != null) romaneios.setEntregas(romaneiosRequest.entregas());
+        if (romaneiosRequest.entregas() != null) {
+            romaneiosRequest.entregas().forEach(entrega -> entrega.setRomaneio(romaneios));
+            romaneios.setEntregas(romaneiosRequest.entregas());
+        }
 
         return romaneiosRepository.save(romaneios);
     }

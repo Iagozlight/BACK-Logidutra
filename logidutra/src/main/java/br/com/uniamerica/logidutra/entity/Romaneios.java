@@ -21,7 +21,7 @@ public class Romaneios {
     @Column
     private LocalDate data;
 
-    @OneToMany(mappedBy = "romaneio", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OneToMany(mappedBy = "romaneio")
     private List<Entrega> entregas;
 
     @ManyToOne

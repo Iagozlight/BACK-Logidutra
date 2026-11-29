@@ -11,7 +11,7 @@ public record RomaneiosResponse (
         LocalDate data,
         VeiculoResponse veiculo,
         UsuarioResponse motorista,
-        List<Entrega> entregas
+        List<EntregaResponse> entregas
 ){
 
     public static RomaneiosResponse de (Romaneios romaneios){
@@ -20,7 +20,7 @@ public record RomaneiosResponse (
                 romaneios.getData(),
                 VeiculoResponse.de(romaneios.getVeiculo()),
                 UsuarioResponse.de(romaneios.getUsuario()),
-                romaneios.getEntregas()
+                romaneios.getEntregas().stream().map(entrega -> EntregaResponse.de(entrega)).toList()
         );
     }
 }

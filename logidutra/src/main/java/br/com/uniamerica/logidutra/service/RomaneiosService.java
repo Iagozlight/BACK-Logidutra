@@ -34,24 +34,17 @@ public class RomaneiosService {
         VeiculoEntity veiculo = veiculoService.buscarPorId(romaneiosRequest.veiculoId());
         Usuario motorista = usuarioService.buscarPorId(romaneiosRequest.usuarioId());
 
-        List<ClienteEntity> clientes = clienteRepository.findAllById(romaneiosRequest.clienteId());
-        if (clientes.size() != romaneiosRequest.clienteId().size()) {
-            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Um ou mais clientes informados não existem");
-        }
-
         Romaneios romaneios = new Romaneios();
         romaneios.setData(romaneiosRequest.data());
         romaneios.setVeiculo(veiculo);
         romaneios.setUsuario(motorista);
-        romaneios.setClientes(clientes);
+        List<Entrega> entregas = romaneiosRequest.entregas();
 
-        if (romaneiosRequest.produtoId() != null && !romaneiosRequest.produtoId().isEmpty()) {
-            List<Produto> produtos = produtoRepository.findAllById(romaneiosRequest.produtoId());
-            if (produtos.size() != romaneiosRequest.produtoId().size()) {
-                throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Um ou mais produtos informados não existem");
-            }
-            romaneios.setProdutoList(produtos);
+        for (Entrega entrega : entregas) {
+            entrega.setRomaneio(romaneios);
         }
+
+        romaneios.setEntregas(entregas);
 
         Romaneios salvo = romaneiosRepository.save(romaneios);
         log.info("Romaneio {} criado", salvo.getId());
@@ -77,10 +70,9 @@ public class RomaneiosService {
 
         romaneios.setVeiculo(veiculoService.buscarPorId(romaneiosRequest.veiculoId()));
         romaneios.setUsuario(usuarioService.buscarPorId(romaneiosRequest.usuarioId()));
-        romaneios.setClientes(clienteRepository.findAllById(romaneiosRequest.clienteId()));
-
-        if (romaneiosRequest.produtoId() != null) {
-            romaneios.setProdutoList(produtoRepository.findAllById(romaneiosRequest.produtoId()));
+        if (romaneiosRequest.entregas() != null) {
+            romaneiosRequest.entregas().forEach(entrega -> entrega.setRomaneio(romaneios));
+            romaneios.setEntregas(romaneiosRequest.entregas());
         }
 
         return romaneiosRepository.save(romaneios);
@@ -93,8 +85,10 @@ public class RomaneiosService {
         if (romaneiosRequest.data() != null) romaneios.setData(romaneiosRequest.data());
         if (romaneiosRequest.veiculoId() != null) romaneios.setVeiculo(veiculoService.buscarPorId(romaneiosRequest.veiculoId()));
         if (romaneiosRequest.usuarioId() != null) romaneios.setUsuario(usuarioService.buscarPorId(romaneiosRequest.usuarioId()));
-        if (romaneiosRequest.clienteId() != null) romaneios.setClientes(clienteRepository.findAllById(romaneiosRequest.clienteId()));
-        if (romaneiosRequest.produtoId() != null) romaneios.setProdutoList(produtoRepository.findAllById(romaneiosRequest.produtoId()));
+        if (romaneiosRequest.entregas() != null) {
+            romaneiosRequest.entregas().forEach(entrega -> entrega.setRomaneio(romaneios));
+            romaneios.setEntregas(romaneiosRequest.entregas());
+        }
 
         return romaneiosRepository.save(romaneios);
     }
@@ -102,9 +96,6 @@ public class RomaneiosService {
     @Transactional
     public void deletarPorID(long id) {
         Romaneios romaneio = this.buscarPorId(id);
-        if (romaneio.getProdutoList() != null && !romaneio.getProdutoList().isEmpty()) {
-            this.produtoRepository.deleteAll(romaneio.getProdutoList());
-        }
         this.romaneiosRepository.delete(romaneio);
     }
 }

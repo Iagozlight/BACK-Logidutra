@@ -5,8 +5,9 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import br.com.uniamerica.logidutra.entity.Usuario;
-import br.com.uniamerica.logidutra.enums.Role;
 import br.com.uniamerica.logidutra.enums.StatusOperacional;
+import br.com.uniamerica.logidutra.exception.ConflitoDeRotaException;
+import br.com.uniamerica.logidutra.exception.PlacaInvalidaException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
@@ -22,8 +23,7 @@ import org.springframework.web.server.ResponseStatusException;
 @AllArgsConstructor
 @Slf4j
 public class VeiculoService {
-    private VeiculoRepository veiculoRepository;
-    private final RoleService roleService;
+    private final VeiculoRepository veiculoRepository;
     private static final String PLACA_INVALIDA = "Placa fora do formato esperado";
 
     public boolean validarPlaca(String placa) {
@@ -36,13 +36,14 @@ public class VeiculoService {
 
     @Transactional
     public VeiculoEntity salvar(VeiculoRequest veiculoRequest, Usuario usuarioLogado) {
-        roleService.validarRole(usuarioLogado.getId(), Role.ADMIN);
-        log.info("Salvando veículo placa {}", veiculoRequest.placa());
+
+        log.info("Usuário {} salvando veículo placa {}", usuarioLogado.getNome(), veiculoRequest.placa());
 
         if (!validarPlaca(veiculoRequest.placa())) {
             log.warn("Placa inválida: {}", veiculoRequest.placa());
-            throw new IllegalArgumentException(PLACA_INVALIDA);
+            throw new PlacaInvalidaException(PLACA_INVALIDA);
         }
+
 
         VeiculoEntity veiculo = new VeiculoEntity();
 
@@ -55,7 +56,10 @@ public class VeiculoService {
     }
 
     public VeiculoEntity buscarPorId(Long id) {
-        return veiculoRepository.findById(id).orElseThrow();
+        return veiculoRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Veículo " + id + " não encontrado"));
+
     }
 
     public List<VeiculoEntity> listar() {
@@ -64,13 +68,12 @@ public class VeiculoService {
 
     @Transactional
     public VeiculoEntity atualizar(Long id, VeiculoRequest veiculoRequest, Usuario usuarioLogado) {
-        roleService.validarRole(usuarioLogado.getId(), Role.ADMIN);
         VeiculoEntity veiculo = this.buscarPorId(id);
 
         veiculo.setMarca(veiculoRequest.marca());
         veiculo.setModelo(veiculoRequest.modelo());
 
-        if (!validarPlaca(veiculoRequest.placa())) throw new IllegalArgumentException(PLACA_INVALIDA);
+        if (!validarPlaca(veiculoRequest.placa())) throw new PlacaInvalidaException(PLACA_INVALIDA);
         veiculo.setPlaca(veiculoRequest.placa());
 
         return veiculoRepository.save(veiculo);
@@ -78,14 +81,13 @@ public class VeiculoService {
 
     @Transactional
     public VeiculoEntity atualizarParcial(Long id, VeiculoRequest veiculoRequest, Usuario usuarioLogado) {
-        roleService.validarRole(usuarioLogado.getId(), Role.ADMIN);
         VeiculoEntity veiculo = this.buscarPorId(id);
 
         if (veiculoRequest.marca() != null) veiculo.setMarca(veiculoRequest.marca());
         if (veiculoRequest.modelo() != null) veiculo.setModelo(veiculoRequest.modelo());
         if (veiculoRequest.placa() != null) {
             if (!validarPlaca(veiculoRequest.placa()))
-                throw new IllegalArgumentException(PLACA_INVALIDA);
+                throw new PlacaInvalidaException(PLACA_INVALIDA);
             veiculo.setPlaca(veiculoRequest.placa());
         }
 
@@ -98,7 +100,7 @@ public class VeiculoService {
 
         if (veiculo.getStatus() == StatusOperacional.EM_ROTA) {
             log.warn("Tentativa de alocar veículo {} que já está em rota", id);
-            throw new ResponseStatusException(HttpStatus.CONFLICT, "Veículo já está em rota");
+            throw new ConflitoDeRotaException("Veículo já está em rota");
         }
 
         veiculo.setStatus(StatusOperacional.EM_ROTA);
@@ -116,8 +118,7 @@ public class VeiculoService {
 
     @Transactional
     public void deletar(Long id, Usuario usuarioLogado) {
-        roleService.validarRole(usuarioLogado.getId(), Role.ADMIN);
-        log.info("Deletando veículo {}", id);
+        log.info("Usuário {} deletando veículo {}", usuarioLogado.getNome(), id);
         VeiculoEntity veiculo = this.buscarPorId(id);
         veiculoRepository.delete(veiculo);
     }

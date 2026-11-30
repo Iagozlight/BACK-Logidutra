@@ -21,16 +21,8 @@ public class Romaneios {
     @Column
     private LocalDate data;
 
-    @OneToMany(mappedBy = "romaneios")
-    private List<Produto> produtoList;
-
-    @ManyToMany
-    @JoinTable(
-            name = "romaneio_cliente",
-            joinColumns = @JoinColumn(name = "romaneio_id"),
-            inverseJoinColumns = @JoinColumn(name = "cliente_id")
-    )
-    private List<ClienteEntity> clientes;
+    @OneToMany(mappedBy = "romaneio")
+    private List<Entrega> entregas;
 
     @ManyToOne
     @JoinColumn(name = "usuario_id", nullable = false)
